@@ -33,15 +33,6 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // body: Center(child: Text('$count')),
-      // body: ListView.builder(
-      //   itemCount: tasks.length,
-      //   itemBuilder: (context, index) {
-      //     return ListTile(
-      //       title: Text(tasks[index]),
-      //     );
-      //   },
-      // ),
       body: Column(
         children: [
          Padding(
