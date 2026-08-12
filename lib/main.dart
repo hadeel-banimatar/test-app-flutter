@@ -41,7 +41,18 @@ class _HomePageState extends State<HomePage> {
             child: ListView.builder(
               itemCount: tasks.length,
               itemBuilder: (context, index) {
-                return ListTile(title: Text(tasks[index]));
+                return ListTile(
+                  title: Text(tasks[index]),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () {
+                      setState(() { //(set state)to update screen after delete 
+                        tasks.removeAt(index);//احذف الـ Task الموجودة في المكان اللي ضغطت عليه.
+                      });
+                    },
+                  ),
+                );
+                
               },
             ),
           ),
