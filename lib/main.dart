@@ -10,12 +10,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(home: const HomePage());
+    return MaterialApp(
+      home: const HomePage(),
+    );
   }
 }
 
 class HomePage extends StatefulWidget {
-  //عدي شاشة اسمها هوم ومحتواها ممكن يتغير
+  // عندي شاشة اسمها هوم ومحتواها ممكن يتغير
   const HomePage({super.key});
 
   @override
@@ -23,10 +25,15 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int count = 0; //my state
-  List<Task> tasks = [];//أنا أقبل Objects من نوع Task.
+  int count = 0; // my state
+
+  // أنا أقبل Objects من نوع Task.
+  List<Task> tasks = [];
+
+  // variable
   final TextEditingController taskController =
-      TextEditingController(); //variable
+      TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,35 +41,153 @@ class _HomePageState extends State<HomePage> {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 40),
-            child: Row(children: [Icon(Icons.home), Text("Home")]),
+            child: Row(
+              children: [
+                const Icon(Icons.home),
+                const Text("Home"),
+              ],
+            ),
           ),
 
           Expanded(
-            child: ListView.builder(
-              itemCount: tasks.length,
-              itemBuilder: (context, index) {
-              return CheckboxListTile(
-                title: Text(tasks[index].title),
-                value: tasks[index].completed,
-                onChanged: (bool? newValue) {
-                  setState(() {
-                    tasks[index].completed = newValue ?? false;
-                  });
-                },
-                secondary: IconButton(
-                  icon: const Icon(Icons.delete),
-                  onPressed: () {
-                    setState(() {
-                      tasks.removeAt(index);
-                    });
-                  },
-                ),
-              );
-              },
-            ),
+            child: tasks.isEmpty
+                ? const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.task_alt,
+                          size: 60,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          "No tasks yet",
+                          style: TextStyle(fontSize: 20),
+                        ),
+                        SizedBox(height: 4),
+                        Text("Add your first task!"),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: tasks.length,
+                    itemBuilder: (context, index) {
+                      return CheckboxListTile(
+                        title: Text(tasks[index].title),
+
+                        // Checkbox state
+                        value: tasks[index].completed,
+
+                        onChanged: (bool? newValue) {
+                          setState(() {
+                            tasks[index].completed =
+                                newValue ?? false;
+                          });
+                        },
+
+                        // Edit + Delete buttons
+                        secondary: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Edit
+                            IconButton(
+                              icon: const Icon(Icons.edit),
+                              onPressed: () {
+                                final editController =
+                                    TextEditingController(
+                                  text: tasks[index].title,
+                                );
+
+                                showDialog(
+                                  context: context,
+                                  builder: (context) {
+                                    return AlertDialog(
+                                      title: const Text("Edit Task"),
+
+                                      content: TextField(
+                                        controller: editController,
+                                        decoration:
+                                            const InputDecoration(
+                                          hintText: "Edit task",
+                                        ),
+                                      ),
+
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.pop(context);
+                                          },
+                                          child: const Text("Cancel"),
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            final updatedTask =
+                                                editController.text.trim();
+
+                                            if (updatedTask.isEmpty) {
+                                              return;
+                                            }
+
+                                            setState(() {
+                                              tasks[index].title =
+                                                  updatedTask;
+                                            });
+
+                                            Navigator.pop(context);
+                                          },
+                                          child: const Text("Save"),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+
+                            // Delete
+                            IconButton(
+                              icon: const Icon(Icons.delete),
+                              onPressed: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (context) {
+                                    return AlertDialog(
+                                      title: const Text("Delete Task"),
+                                      content: const Text(
+                                        "Are you sure you want to delete this task?",
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () {
+                                            Navigator.pop(context);
+                                          },
+                                          child: const Text("Cancel"),
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              tasks.removeAt(index);
+                                            });
+
+                                            Navigator.pop(context);
+                                          },
+                                          child: const Text("Delete"),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
+
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           showDialog(
@@ -72,9 +197,12 @@ class _HomePageState extends State<HomePage> {
                 title: const Text("Add Task"),
                 content: TextField(
                   controller: taskController,
-                  decoration: const InputDecoration(hintText: "Enter task"),
+                  decoration: const InputDecoration(
+                    hintText: "Enter task",
+                  ),
                 ),
-                //to make add
+
+                // to make add
                 actions: [
                   TextButton(
                     onPressed: () {
@@ -83,8 +211,9 @@ class _HomePageState extends State<HomePage> {
                     },
                     child: const Text("Cancel"),
                   ),
+
                   TextButton(
-                    //Add Validation
+                    // Add Validation
                     onPressed: () {
                       final task = taskController.text.trim();
 
@@ -94,7 +223,7 @@ class _HomePageState extends State<HomePage> {
 
                       setState(() {
                         tasks.add(
-                           Task(title: task),
+                          Task(title: task),
                         );
                       });
 
@@ -118,5 +247,8 @@ class Task {
   String title;
   bool completed;
 
-  Task({required this.title, this.completed = false});
+  Task({
+    required this.title,
+    this.completed = false,
+  });
 }
