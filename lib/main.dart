@@ -24,7 +24,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int count = 0; //my state
-  List<String> tasks = ["Study Flutter", "Learn Dart"];
+  List<Task> tasks = [];//أنا أقبل Objects من نوع Task.
   final TextEditingController taskController =
       TextEditingController(); //variable
   @override
@@ -41,29 +41,29 @@ class _HomePageState extends State<HomePage> {
             child: ListView.builder(
               itemCount: tasks.length,
               itemBuilder: (context, index) {
-                return ListTile(
-                  title: Text(tasks[index]),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete),
-                    onPressed: () {
-                      setState(() { //(set state)to update screen after delete 
-                        tasks.removeAt(index);//احذف الـ Task الموجودة في المكان اللي ضغطت عليه.
-                      });
-                    },
-                  ),
-                );
-                
+              return CheckboxListTile(
+                title: Text(tasks[index].title),
+                value: tasks[index].completed,
+                onChanged: (bool? newValue) {
+                  setState(() {
+                    tasks[index].completed = newValue ?? false;
+                  });
+                },
+                secondary: IconButton(
+                  icon: const Icon(Icons.delete),
+                  onPressed: () {
+                    setState(() {
+                      tasks.removeAt(index);
+                    });
+                  },
+                ),
+              );
               },
             ),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        // onPressed: () {
-        //   setState(() {
-        //     count++;
-        //   });
-        // },
         onPressed: () {
           showDialog(
             context: context,
@@ -71,49 +71,39 @@ class _HomePageState extends State<HomePage> {
               return AlertDialog(
                 title: const Text("Add Task"),
                 content: TextField(
-                controller: taskController,
-                decoration: const InputDecoration(
-                  hintText: "Enter task",
+                  controller: taskController,
+                  decoration: const InputDecoration(hintText: "Enter task"),
                 ),
-              ),
-              //to make add 
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    taskController.clear();
-                    Navigator.pop(context);
-                  },
-                  child: const Text("Cancel"),
-                ),
-                TextButton(
-                  // onPressed: () {
-                  //   final task = taskController.text;
+                //to make add
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      taskController.clear();
+                      Navigator.pop(context);
+                    },
+                    child: const Text("Cancel"),
+                  ),
+                  TextButton(
+                    //Add Validation
+                    onPressed: () {
+                      final task = taskController.text.trim();
 
-                  //   setState(() {
-                  //     tasks.add(task);
-                  //   });
+                      if (task.isEmpty) {
+                        return;
+                      }
 
-                  //   taskController.clear();
-                  //   Navigator.pop(context);
-                  // },
-                  //Add Validation
-                  onPressed: () {
-                    final task = taskController.text.trim();
+                      setState(() {
+                        tasks.add(
+                           Task(title: task),
+                        );
+                      });
 
-                    if (task.isEmpty) {
-                      return;
-                    }
-
-                    setState(() {
-                      tasks.add(task);
-                    });
-
-                    taskController.clear();
-                    Navigator.pop(context);
-                  },
-                  child: const Text("Add"),
-                ),
-              ],
+                      taskController.clear();
+                      Navigator.pop(context);
+                    },
+                    child: const Text("Add"),
+                  ),
+                ],
               );
             },
           );
@@ -122,4 +112,11 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+}
+
+class Task {
+  String title;
+  bool completed;
+
+  Task({required this.title, this.completed = false});
 }
